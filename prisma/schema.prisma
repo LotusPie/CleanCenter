@@ -1,0 +1,67 @@
+// 這是 Prisma 的設定檔
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 設定資料庫連線，這裡預設使用 PostgreSQL
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. 列舉型別 (Enums)
+enum Role {
+  CLIENT
+  CLEANER
+  ADMIN
+}
+
+enum OrderStatus {
+  BOOKED
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+}
+
+// 2. 資料表規劃 (Models)
+
+model User {
+  id        String   @id @default(uuid())
+  lineId    String   @unique
+  name      String
+  phone     String
+  role      Role     @default(CLIENT)
+  createdAt DateTime @default(now())
+
+  // 關聯設定：一個使用者可以有多筆發起的訂單
+  orders           Order[]
+  // 關聯設定：一個清潔員可以被指派多筆訂單
+  orderAssignments OrderAssignment[]
+}
+
+model Order {
+  id            String      @id @default(uuid())
+  clientId      String
+  address       String
+  scheduledDate DateTime
+  status        OrderStatus @default(BOOKED)
+  createdAt     DateTime    @default(now())
+
+  // 關聯設定：對應到發起此訂單的客戶
+  client      User              @relation(fields: [clientId], references: [id])
+  // 關聯設定：對應到負責此訂單的所有指派紀錄
+  assignments OrderAssignment[]
+}
+
+model OrderAssignment {
+  id          String   @id @default(uuid())
+  orderId     String
+  cleanerId   String
+  isLeader    Boolean  @default(false)
+  assignedAt  DateTime @default(now())
+
+  // 關聯設定
+  order   Order @relation(fields: [orderId], references: [id])
+  cleaner User  @relation(fields: [cleanerId], references: [id])
+}
