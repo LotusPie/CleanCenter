@@ -36,3 +36,18 @@ export async function replyText(
     messages: [{ type: "text", text }],
   });
 }
+
+/** Public site URL for LINE → web redirects (no trailing slash). */
+export function getAppUrl(): string | null {
+  const raw = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (!raw) return null;
+  return raw.replace(/\/+$/, "");
+}
+
+export function websiteLinkMessage(): string {
+  const appUrl = getAppUrl();
+  if (!appUrl) {
+    return "網站連結尚未設定，請稍後再試或聯絡管理員。";
+  }
+  return `服務介紹網頁：\n${appUrl}`;
+}

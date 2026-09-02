@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { webhook } from "@line/bot-sdk";
-import { isValidLineSignature, replyText } from "@/lib/line";
+import { isValidLineSignature, replyText, websiteLinkMessage } from "@/lib/line";
 import {
   clearRegistrationSession,
   getRegistrationSession,
@@ -22,6 +22,7 @@ type LineEvent = webhook.Event;
 const HELP_TEXT = [
   "清潔服務小幫手",
   "",
+  "「網站」— 開啟服務介紹網頁",
   "「註冊客戶」— 綁定為客戶",
   "「註冊清潔員」— 綁定為清潔員",
   "「我的資料」— 查看綁定狀態",
@@ -42,9 +43,12 @@ async function handleFollow(event: Extract<LineEvent, { type: "follow" }>) {
   await replyText(
     event.replyToken,
     [
-      "歡迎加入清潔服務！",
+      "歡迎加入澄室清潔！",
       "",
-      "請先完成綁定：",
+      "先看服務介紹：",
+      websiteLinkMessage(),
+      "",
+      "接著請完成綁定：",
       "傳送「註冊客戶」或「註冊清潔員」",
       "",
       "傳送「幫助」可查看全部指令。",
@@ -112,7 +116,10 @@ async function handleRegistrationStep(
     const name = session.name?.trim();
     if (!name) {
       clearRegistrationSession(lineId);
-      await replyText(replyToken, "註冊已逾時，請重新傳送「註冊客戶」或「註冊清潔員」。");
+      await replyText(
+        replyToken,
+        "註冊已逾時，請重新傳送「註冊客戶」或「註冊清潔員」。",
+      );
       return true;
     }
 
@@ -131,6 +138,9 @@ async function handleRegistrationStep(
         `角色：${roleLabel(user.role)}`,
         `姓名：${user.name}`,
         `電話：${user.phone}`,
+        "",
+        "可開啟網頁了解服務：",
+        websiteLinkMessage(),
         "",
         "之後可用「我的資料」查看綁定狀態。",
       ].join("\n"),
@@ -167,7 +177,15 @@ async function handleMessage(event: Extract<LineEvent, { type: "message" }>) {
   }
 
   if (text === "幫助" || text.toLowerCase() === "help") {
-    await replyText(event.replyToken, HELP_TEXT);
+    await replyText(
+      event.replyToken,
+      [HELP_TEXT, "", websiteLinkMessage()].join("\n"),
+    );
+    return;
+  }
+
+  if (text === "網站" || text === "網頁") {
+    await replyText(event.replyToken, websiteLinkMessage());
     return;
   }
 
