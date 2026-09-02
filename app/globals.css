@@ -1,26 +1,95 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #eef6f4;
+  --foreground: #16312c;
+  --brand: #0f766e;
+  --brand-deep: #0b4f49;
+  --accent: #d97706;
+  --surface: rgba(255, 255, 255, 0.72);
+  --muted: #4b6b64;
+  --line: rgba(15, 118, 110, 0.16);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-accent: var(--accent);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), sans-serif;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, -1.5%, 0) scale(1.04);
+  }
+}
+
+@keyframes sheen {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-rise {
+  animation: rise-in 0.8s ease-out both;
+}
+
+.animate-rise-delay {
+  animation: rise-in 0.9s ease-out 0.15s both;
+}
+
+.animate-rise-late {
+  animation: rise-in 1s ease-out 0.28s both;
+}
+
+.hero-atmosphere {
+  background:
+    radial-gradient(ellipse 80% 60% at 15% 20%, rgba(45, 212, 191, 0.35), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 85% 15%, rgba(217, 119, 6, 0.18), transparent 50%),
+    linear-gradient(160deg, #d8efe9 0%, #eef6f4 42%, #f7faf8 100%);
+  background-size: 120% 120%, 120% 120%, 100% 100%;
+  animation: drift 18s ease-in-out infinite;
+}
+
+.brand-sheen {
+  background-image: linear-gradient(
+    110deg,
+    var(--brand-deep) 20%,
+    #14b8a6 45%,
+    var(--brand-deep) 70%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sheen 6s ease-in-out infinite alternate;
 }
